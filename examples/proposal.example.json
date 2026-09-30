@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "proposal_id": "8a6f2c3e-4b1d-4e7a-9c55-2f1d0b7a6e31",
+  "base_plan_version": 1,
+  "timezone": "America/Chicago",
+  "summary": "本周收到面试邀请：周二把数据库作业时段改成限时编码模拟并在晚上加一段复盘，取消周五晚上的申请块，并从 10 月 26 日起把周六 E 块改成「申请跟进与面试复盘」。",
+  "allowed_range": {
+    "start_date": "2026-10-13",
+    "end_date": "2026-10-26"
+  },
+  "operations": [
+    {
+      "op": "update_block",
+      "block_id": "b_20261013_tue_C",
+      "changes": {
+        "title": "SWE 面试专项：限时编码模拟",
+        "category": "coding",
+        "definition_of_done": "完成一次 90 分钟限时模拟并写下复盘"
+      },
+      "reason": "本周收到面试邀请，先把这个时段用在限时编码上"
+    },
+    {
+      "op": "add_block",
+      "date": "2026-10-13",
+      "start_time": "20:00",
+      "end_time": "20:30",
+      "title": "限时模拟错题复盘",
+      "category": "coding",
+      "definition_of_done": "把模拟里卡住的三道题的思路整理成笔记",
+      "depth": "regular",
+      "reason": "模拟之后当天复盘效果最好；安排在晚上的机动容量里，应用会自动让出这段机动时间"
+    },
+    {
+      "op": "cancel_block",
+      "block_id": "b_20261016_fri_E",
+      "reason": "周五晚上让给休息，申请与联系挪到周六"
+    },
+    {
+      "op": "update_template",
+      "effective_from": "2026-10-26",
+      "changes": [
+        {
+          "slot_key": "sat-E",
+          "set": {
+            "title": "申请跟进与面试复盘",
+            "definition_of_done": "跟进本周投递，并复盘本周的面试练习"
+          }
+        }
+      ],
+      "reason": "面试练习增多，从 10 月 26 日起每周六的 E 块兼顾面试复盘"
+    }
+  ]
+}

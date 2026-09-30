@@ -1,0 +1,1503 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Learning OS context export",
+  "description": "导出给外部 AI 的上下文（context.json）：计划、模板、未来计划、最近执行摘要、提案格式和共享字段清单。",
+  "$defs": {
+    "BlockNoteDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "block_id": {
+          "title": "Block Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "block_id",
+        "title",
+        "note"
+      ],
+      "title": "BlockNoteDoc",
+      "type": "object"
+    },
+    "CategoryMinutes": {
+      "additionalProperties": false,
+      "properties": {
+        "raw_minutes": {
+          "title": "Raw Minutes",
+          "type": "number"
+        },
+        "effort_minutes": {
+          "title": "Effort Minutes",
+          "type": "number"
+        }
+      },
+      "required": [
+        "raw_minutes",
+        "effort_minutes"
+      ],
+      "title": "CategoryMinutes",
+      "type": "object"
+    },
+    "Constraints": {
+      "additionalProperties": false,
+      "properties": {
+        "protected_rule": {
+          "title": "Protected Rule",
+          "type": "string"
+        },
+        "day_window": {
+          "$ref": "#/$defs/DayWindowDoc"
+        },
+        "weekday_types": {
+          "items": {
+            "$ref": "#/$defs/WeekdayType"
+          },
+          "title": "Weekday Types",
+          "type": "array"
+        },
+        "weekly_budget_minutes": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Weekly Budget Minutes",
+          "type": "object"
+        },
+        "rules": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Rules",
+          "type": "array"
+        }
+      },
+      "required": [
+        "protected_rule",
+        "day_window",
+        "weekday_types",
+        "weekly_budget_minutes",
+        "rules"
+      ],
+      "title": "Constraints",
+      "type": "object"
+    },
+    "ContextOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "days_back": {
+          "title": "Days Back",
+          "type": "integer"
+        },
+        "days_forward": {
+          "title": "Days Forward",
+          "type": "integer"
+        },
+        "include_notes": {
+          "title": "Include Notes",
+          "type": "boolean"
+        },
+        "include_links": {
+          "title": "Include Links",
+          "type": "boolean"
+        },
+        "include_reviews": {
+          "title": "Include Reviews",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "days_back",
+        "days_forward",
+        "include_notes",
+        "include_links",
+        "include_reviews"
+      ],
+      "title": "ContextOptions",
+      "type": "object"
+    },
+    "CourseRange": {
+      "additionalProperties": false,
+      "properties": {
+        "valid_from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Valid From"
+        },
+        "valid_until": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Valid Until"
+        },
+        "confirmed": {
+          "title": "Confirmed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "valid_from",
+        "valid_until",
+        "confirmed"
+      ],
+      "title": "CourseRange",
+      "type": "object"
+    },
+    "DateSpan": {
+      "additionalProperties": false,
+      "properties": {
+        "start_date": {
+          "title": "Start Date",
+          "type": "string"
+        },
+        "end_date": {
+          "title": "End Date",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_date",
+        "end_date"
+      ],
+      "title": "DateSpan",
+      "type": "object"
+    },
+    "DayTotalsDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "planned_work_minutes": {
+          "title": "Planned Work Minutes",
+          "type": "integer"
+        },
+        "class_minutes": {
+          "title": "Class Minutes",
+          "type": "integer"
+        },
+        "flex_minutes": {
+          "title": "Flex Minutes",
+          "type": "integer"
+        },
+        "break_minutes": {
+          "title": "Break Minutes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "planned_work_minutes",
+        "class_minutes",
+        "flex_minutes",
+        "break_minutes"
+      ],
+      "title": "DayTotalsDoc",
+      "type": "object"
+    },
+    "DayWindowDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "title": "End",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "DayWindowDoc",
+      "type": "object"
+    },
+    "EffortDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "unit": {
+          "const": "minutes",
+          "title": "Unit",
+          "type": "string"
+        },
+        "raw_minutes": {
+          "title": "Raw Minutes",
+          "type": "string"
+        },
+        "effort_minutes": {
+          "title": "Effort Minutes",
+          "type": "string"
+        },
+        "levels": {
+          "additionalProperties": {
+            "$ref": "#/$defs/EffortLevelDoc"
+          },
+          "title": "Levels",
+          "type": "object"
+        },
+        "include_class": {
+          "title": "Include Class",
+          "type": "boolean"
+        },
+        "caveats": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Caveats",
+          "type": "array"
+        }
+      },
+      "required": [
+        "unit",
+        "raw_minutes",
+        "effort_minutes",
+        "levels",
+        "include_class",
+        "caveats"
+      ],
+      "title": "EffortDefinition",
+      "type": "object"
+    },
+    "EffortLevelDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "weight": {
+          "title": "Weight",
+          "type": "number"
+        }
+      },
+      "required": [
+        "label",
+        "weight"
+      ],
+      "title": "EffortLevelDoc",
+      "type": "object"
+    },
+    "ExcludedEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "include_with": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Include With"
+        }
+      },
+      "required": [
+        "path",
+        "reason"
+      ],
+      "title": "ExcludedEntry",
+      "type": "object"
+    },
+    "FieldEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "description"
+      ],
+      "title": "FieldEntry",
+      "type": "object"
+    },
+    "LinkDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "block",
+            "record"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "url"
+      ],
+      "title": "LinkDoc",
+      "type": "object"
+    },
+    "NotesDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "block_notes": {
+          "items": {
+            "$ref": "#/$defs/BlockNoteDoc"
+          },
+          "title": "Block Notes",
+          "type": "array"
+        },
+        "record_notes": {
+          "items": {
+            "$ref": "#/$defs/RecordNoteDoc"
+          },
+          "title": "Record Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "block_notes",
+        "record_notes"
+      ],
+      "title": "NotesDoc",
+      "type": "object"
+    },
+    "PlanInfoDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "initialized": {
+          "title": "Initialized",
+          "type": "boolean"
+        },
+        "start_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Start Date"
+        },
+        "horizon_end": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Horizon End"
+        },
+        "weeks": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Weeks"
+        },
+        "course_range": {
+          "$ref": "#/$defs/CourseRange"
+        },
+        "course_range_confirmed": {
+          "title": "Course Range Confirmed",
+          "type": "boolean"
+        },
+        "course_note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "课表日期尚未确认时的提示，否则为 null",
+          "title": "Course Note"
+        }
+      },
+      "required": [
+        "initialized",
+        "start_date",
+        "horizon_end",
+        "weeks",
+        "course_range",
+        "course_range_confirmed",
+        "course_note"
+      ],
+      "title": "PlanInfoDoc",
+      "type": "object"
+    },
+    "ProposalHeader": {
+      "additionalProperties": false,
+      "description": "Copy these four fields into your proposal unchanged.",
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "base_plan_version": {
+          "title": "Base Plan Version",
+          "type": "integer"
+        },
+        "timezone": {
+          "title": "Timezone",
+          "type": "string"
+        },
+        "allowed_range": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DateSpan"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "base_plan_version",
+        "timezone",
+        "allowed_range"
+      ],
+      "title": "ProposalHeader",
+      "type": "object"
+    },
+    "RecentDay": {
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "title": "Date",
+          "type": "string"
+        },
+        "weekday_label": {
+          "title": "Weekday Label",
+          "type": "string"
+        },
+        "day_type": {
+          "enum": [
+            "focus",
+            "class",
+            "recovery"
+          ],
+          "title": "Day Type",
+          "type": "string"
+        },
+        "is_rest_day": {
+          "title": "Is Rest Day",
+          "type": "boolean"
+        },
+        "raw_minutes": {
+          "title": "Raw Minutes",
+          "type": "number"
+        },
+        "effort_minutes": {
+          "title": "Effort Minutes",
+          "type": "number"
+        },
+        "by_category": {
+          "additionalProperties": {
+            "$ref": "#/$defs/CategoryMinutes"
+          },
+          "title": "By Category",
+          "type": "object"
+        },
+        "record_count": {
+          "title": "Record Count",
+          "type": "integer"
+        },
+        "planned_work_minutes": {
+          "title": "Planned Work Minutes",
+          "type": "integer"
+        },
+        "planned_class_minutes": {
+          "title": "Planned Class Minutes",
+          "type": "integer"
+        },
+        "blocks_total": {
+          "title": "Blocks Total",
+          "type": "integer"
+        },
+        "blocks_done": {
+          "title": "Blocks Done",
+          "type": "integer"
+        },
+        "blocks_partial": {
+          "title": "Blocks Partial",
+          "type": "integer"
+        },
+        "blocks_skipped": {
+          "title": "Blocks Skipped",
+          "type": "integer"
+        },
+        "blocks_planned": {
+          "title": "Blocks Planned",
+          "type": "integer"
+        },
+        "has_review": {
+          "title": "Has Review",
+          "type": "boolean"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReviewDoc"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NotesDoc"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "links": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/LinkDoc"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Links"
+        }
+      },
+      "required": [
+        "date",
+        "weekday_label",
+        "day_type",
+        "is_rest_day",
+        "raw_minutes",
+        "effort_minutes",
+        "by_category",
+        "record_count",
+        "planned_work_minutes",
+        "planned_class_minutes",
+        "blocks_total",
+        "blocks_done",
+        "blocks_partial",
+        "blocks_skipped",
+        "blocks_planned",
+        "has_review"
+      ],
+      "title": "RecentDay",
+      "type": "object"
+    },
+    "RecentExecution": {
+      "additionalProperties": false,
+      "properties": {
+        "start_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Start Date"
+        },
+        "end_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "End Date"
+        },
+        "include_class": {
+          "title": "Include Class",
+          "type": "boolean"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        },
+        "days": {
+          "items": {
+            "$ref": "#/$defs/RecentDay"
+          },
+          "title": "Days",
+          "type": "array"
+        },
+        "totals": {
+          "$ref": "#/$defs/RecentTotals"
+        }
+      },
+      "required": [
+        "start_date",
+        "end_date",
+        "include_class",
+        "note",
+        "days",
+        "totals"
+      ],
+      "title": "RecentExecution",
+      "type": "object"
+    },
+    "RecentTotals": {
+      "additionalProperties": false,
+      "properties": {
+        "raw_minutes": {
+          "title": "Raw Minutes",
+          "type": "number"
+        },
+        "effort_minutes": {
+          "title": "Effort Minutes",
+          "type": "number"
+        },
+        "active_days": {
+          "title": "Active Days",
+          "type": "integer"
+        },
+        "record_count": {
+          "title": "Record Count",
+          "type": "integer"
+        },
+        "planned_work_minutes": {
+          "title": "Planned Work Minutes",
+          "type": "integer"
+        },
+        "blocks_total": {
+          "title": "Blocks Total",
+          "type": "integer"
+        },
+        "blocks_done": {
+          "title": "Blocks Done",
+          "type": "integer"
+        },
+        "blocks_partial": {
+          "title": "Blocks Partial",
+          "type": "integer"
+        },
+        "blocks_skipped": {
+          "title": "Blocks Skipped",
+          "type": "integer"
+        },
+        "blocks_planned": {
+          "title": "Blocks Planned",
+          "type": "integer"
+        },
+        "by_category": {
+          "additionalProperties": {
+            "$ref": "#/$defs/CategoryMinutes"
+          },
+          "title": "By Category",
+          "type": "object"
+        }
+      },
+      "required": [
+        "raw_minutes",
+        "effort_minutes",
+        "active_days",
+        "record_count",
+        "planned_work_minutes",
+        "blocks_total",
+        "blocks_done",
+        "blocks_partial",
+        "blocks_skipped",
+        "blocks_planned",
+        "by_category"
+      ],
+      "title": "RecentTotals",
+      "type": "object"
+    },
+    "RecordNoteDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "note"
+      ],
+      "title": "RecordNoteDoc",
+      "type": "object"
+    },
+    "ReviewDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "done_text": {
+          "title": "Done Text",
+          "type": "string"
+        },
+        "blocked_text": {
+          "title": "Blocked Text",
+          "type": "string"
+        },
+        "tomorrow_text": {
+          "title": "Tomorrow Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "done_text",
+        "blocked_text",
+        "tomorrow_text"
+      ],
+      "title": "ReviewDoc",
+      "type": "object"
+    },
+    "SharedFields": {
+      "additionalProperties": false,
+      "description": "Exactly what this export contains and what it deliberately leaves out.",
+      "properties": {
+        "options": {
+          "$ref": "#/$defs/ContextOptions"
+        },
+        "included": {
+          "items": {
+            "$ref": "#/$defs/FieldEntry"
+          },
+          "title": "Included",
+          "type": "array"
+        },
+        "excluded": {
+          "items": {
+            "$ref": "#/$defs/ExcludedEntry"
+          },
+          "title": "Excluded",
+          "type": "array"
+        },
+        "never_exported": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Never Exported",
+          "type": "array"
+        }
+      },
+      "required": [
+        "options",
+        "included",
+        "excluded",
+        "never_exported"
+      ],
+      "title": "SharedFields",
+      "type": "object"
+    },
+    "TemplateDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "resolved_for": {
+          "title": "Resolved For",
+          "type": "string"
+        },
+        "active_set_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Active Set Id"
+        },
+        "effective_from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Effective From"
+        },
+        "budget_minutes": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Budget Minutes",
+          "type": "object"
+        },
+        "slots": {
+          "items": {
+            "$ref": "#/$defs/TemplateSlotDoc"
+          },
+          "title": "Slots",
+          "type": "array"
+        },
+        "upcoming_sets": {
+          "items": {
+            "$ref": "#/$defs/UpcomingTemplateSet"
+          },
+          "title": "Upcoming Sets",
+          "type": "array"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "resolved_for",
+        "active_set_id",
+        "effective_from",
+        "budget_minutes",
+        "slots",
+        "upcoming_sets",
+        "note"
+      ],
+      "title": "TemplateDoc",
+      "type": "object"
+    },
+    "TemplateSlotDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "slot_key": {
+          "title": "Slot Key",
+          "type": "string"
+        },
+        "weekday": {
+          "title": "Weekday",
+          "type": "integer"
+        },
+        "weekday_label": {
+          "title": "Weekday Label",
+          "type": "string"
+        },
+        "start_time": {
+          "title": "Start Time",
+          "type": "string"
+        },
+        "end_time": {
+          "title": "End Time",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "work",
+            "class",
+            "break",
+            "flex"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Category"
+        },
+        "definition_of_done": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Definition Of Done"
+        },
+        "depth": {
+          "anyOf": [
+            {
+              "enum": [
+                "deep",
+                "regular"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Depth"
+        },
+        "protected": {
+          "title": "Protected",
+          "type": "boolean"
+        },
+        "course_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Course Code"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Location"
+        },
+        "proposal_editable": {
+          "title": "Proposal Editable",
+          "type": "boolean"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "slot_key",
+        "weekday",
+        "weekday_label",
+        "start_time",
+        "end_time",
+        "kind",
+        "title",
+        "category",
+        "definition_of_done",
+        "depth",
+        "protected",
+        "course_code",
+        "location",
+        "proposal_editable"
+      ],
+      "title": "TemplateSlotDoc",
+      "type": "object"
+    },
+    "UpcomingBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "稳定的计划块 ID，提案里的 block_id 只能用这里出现过的",
+          "title": "Id",
+          "type": "string"
+        },
+        "start_time": {
+          "title": "Start Time",
+          "type": "string"
+        },
+        "end_time": {
+          "title": "End Time",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "work",
+            "class",
+            "break",
+            "flex"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Category"
+        },
+        "definition_of_done": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Definition Of Done"
+        },
+        "depth": {
+          "anyOf": [
+            {
+              "enum": [
+                "deep",
+                "regular"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Depth"
+        },
+        "protected": {
+          "title": "Protected",
+          "type": "boolean"
+        },
+        "course_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Course Code"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Location"
+        },
+        "status": {
+          "enum": [
+            "planned",
+            "done",
+            "partial",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "template",
+            "custom"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "slot_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Slot Key"
+        },
+        "customized": {
+          "title": "Customized",
+          "type": "boolean"
+        },
+        "duration_minutes": {
+          "title": "Duration Minutes",
+          "type": "integer"
+        },
+        "proposal_editable": {
+          "title": "Proposal Editable",
+          "type": "boolean"
+        },
+        "locked_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "不可由提案修改的原因：protected_course | rest_time | flex_capacity | has_history；可修改则为 null",
+          "title": "Locked Reason"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "output_link": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Link"
+        }
+      },
+      "required": [
+        "id",
+        "start_time",
+        "end_time",
+        "kind",
+        "title",
+        "category",
+        "definition_of_done",
+        "depth",
+        "protected",
+        "course_code",
+        "location",
+        "status",
+        "origin",
+        "slot_key",
+        "customized",
+        "duration_minutes",
+        "proposal_editable",
+        "locked_reason"
+      ],
+      "title": "UpcomingBlock",
+      "type": "object"
+    },
+    "UpcomingDay": {
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "title": "Date",
+          "type": "string"
+        },
+        "weekday": {
+          "title": "Weekday",
+          "type": "integer"
+        },
+        "weekday_label": {
+          "title": "Weekday Label",
+          "type": "string"
+        },
+        "day_type": {
+          "enum": [
+            "focus",
+            "class",
+            "recovery"
+          ],
+          "title": "Day Type",
+          "type": "string"
+        },
+        "day_type_label": {
+          "title": "Day Type Label",
+          "type": "string"
+        },
+        "materialized": {
+          "title": "Materialized",
+          "type": "boolean"
+        },
+        "totals": {
+          "$ref": "#/$defs/DayTotalsDoc"
+        },
+        "blocks": {
+          "items": {
+            "$ref": "#/$defs/UpcomingBlock"
+          },
+          "title": "Blocks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "date",
+        "weekday",
+        "weekday_label",
+        "day_type",
+        "day_type_label",
+        "materialized",
+        "totals",
+        "blocks"
+      ],
+      "title": "UpcomingDay",
+      "type": "object"
+    },
+    "UpcomingPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "start_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Start Date"
+        },
+        "end_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "End Date"
+        },
+        "days": {
+          "items": {
+            "$ref": "#/$defs/UpcomingDay"
+          },
+          "title": "Days",
+          "type": "array"
+        }
+      },
+      "required": [
+        "start_date",
+        "end_date",
+        "days"
+      ],
+      "title": "UpcomingPlan",
+      "type": "object"
+    },
+    "UpcomingTemplateSet": {
+      "additionalProperties": false,
+      "properties": {
+        "set_id": {
+          "title": "Set Id",
+          "type": "string"
+        },
+        "effective_from": {
+          "title": "Effective From",
+          "type": "string"
+        }
+      },
+      "required": [
+        "set_id",
+        "effective_from"
+      ],
+      "title": "UpcomingTemplateSet",
+      "type": "object"
+    },
+    "WeekdayType": {
+      "additionalProperties": false,
+      "properties": {
+        "weekday": {
+          "description": "0=周一 … 6=周日",
+          "title": "Weekday",
+          "type": "integer"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "day_type": {
+          "enum": [
+            "focus",
+            "class",
+            "recovery"
+          ],
+          "title": "Day Type",
+          "type": "string"
+        },
+        "day_type_label": {
+          "title": "Day Type Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "weekday",
+        "label",
+        "day_type",
+        "day_type_label"
+      ],
+      "title": "WeekdayType",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "kind": {
+      "const": "learning_os_context",
+      "title": "Kind",
+      "type": "string"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "app_version": {
+      "title": "App Version",
+      "type": "string"
+    },
+    "timezone": {
+      "title": "Timezone",
+      "type": "string"
+    },
+    "today": {
+      "title": "Today",
+      "type": "string"
+    },
+    "plan_version": {
+      "title": "Plan Version",
+      "type": "integer"
+    },
+    "options": {
+      "$ref": "#/$defs/ContextOptions"
+    },
+    "plan": {
+      "$ref": "#/$defs/PlanInfoDoc"
+    },
+    "allowed_range": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DateSpan"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "proposal_header": {
+      "$ref": "#/$defs/ProposalHeader"
+    },
+    "goals": {
+      "additionalProperties": true,
+      "title": "Goals",
+      "type": "object"
+    },
+    "constraints": {
+      "$ref": "#/$defs/Constraints"
+    },
+    "effort_definition": {
+      "$ref": "#/$defs/EffortDefinition"
+    },
+    "template": {
+      "$ref": "#/$defs/TemplateDoc"
+    },
+    "upcoming_plan": {
+      "$ref": "#/$defs/UpcomingPlan"
+    },
+    "recent_execution": {
+      "$ref": "#/$defs/RecentExecution"
+    },
+    "instructions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Instructions",
+      "type": "array"
+    },
+    "proposal_schema": {
+      "additionalProperties": true,
+      "title": "Proposal Schema",
+      "type": "object"
+    },
+    "shared_fields": {
+      "$ref": "#/$defs/SharedFields"
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "generated_at",
+    "app_version",
+    "timezone",
+    "today",
+    "plan_version",
+    "options",
+    "plan",
+    "allowed_range",
+    "proposal_header",
+    "goals",
+    "constraints",
+    "effort_definition",
+    "template",
+    "upcoming_plan",
+    "recent_execution",
+    "instructions",
+    "proposal_schema",
+    "shared_fields"
+  ],
+  "type": "object"
+}

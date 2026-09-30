@@ -1,0 +1,40 @@
+# runtime data (private)
+data/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+backups/
+api_token
+login_key
+server_secret
+session_epoch
+*.token
+*.log
+logs/
+.env
+.env.*
+*.pid
+
+# python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# node
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/test-results/
+frontend/playwright-report/
+frontend/coverage/
+
+# os / editor
+.DS_Store
+.idea/
+.vscode/

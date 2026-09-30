@@ -1,0 +1,372 @@
+/* Effort 统计 page. Colours come from theme tokens only; heat colours from --heat-* via .heat-cell (theme.css). */
+
+.effort-page-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.effort-page-header h1,
+.effort-page-header p {
+  margin: 0;
+}
+
+.effort-page .card {
+  min-width: 0;
+}
+
+/* ---- controls ---- */
+.effort-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-5);
+}
+.effort-category {
+  min-width: 12rem;
+}
+.effort-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.effort-check input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--accent);
+}
+
+/* ---- totals ---- */
+.effort-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+.effort-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.effort-stat.is-plan {
+  border-style: dashed;
+  background: transparent;
+}
+.effort-stat dt {
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+.effort-stat dd {
+  margin: 0;
+}
+.effort-stat-value {
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+.effort-stats-compact .effort-stat-value,
+.effort-stats-compact dd {
+  font-size: var(--text-lg);
+}
+.effort-stat-note {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+.effort-note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+.effort-small {
+  margin: 0;
+  font-size: var(--text-xs);
+}
+.effort-subtitle {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-base);
+}
+.effort-totals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.effort-totals[aria-busy='true'] .effort-stats {
+  opacity: 0.6;
+}
+
+/* ---- tables ---- */
+.effort-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.effort-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.effort-table th,
+.effort-table td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+.effort-table thead th {
+  color: var(--text-2);
+  font-weight: 500;
+}
+.effort-table thead th:not(:first-child),
+.effort-table td {
+  text-align: right;
+}
+.effort-table tbody th {
+  font-weight: 500;
+}
+.effort-key {
+  font-size: var(--text-xs);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+/* ---- heatmap ---- */
+.effort-heat-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.effort-heat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.effort-heat[data-busy='true'] .effort-heat-grid {
+  opacity: 0.6;
+}
+/* The grid scrolls inside this box; the page itself never scrolls sideways (375px phones included). */
+.effort-heat-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 4px 4px 6px;
+}
+.effort-heat-inner {
+  --cell: 14px;
+  --gap: 3px;
+  --rowhead: 1rem;
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.effort-heat-months,
+.effort-heat-row {
+  display: grid;
+  grid-template-columns: var(--rowhead) repeat(var(--weeks), var(--cell));
+  column-gap: var(--gap);
+}
+.effort-heat-months {
+  height: 1rem;
+  font-size: var(--text-xs);
+  line-height: 1rem;
+  color: var(--text-muted);
+}
+.effort-heat-month {
+  white-space: nowrap;
+}
+.effort-heat-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.effort-heat-rowhead {
+  font-size: 0.625rem;
+  line-height: var(--cell);
+  color: var(--text-muted);
+  text-align: center;
+}
+.effort-heat-cell {
+  cursor: pointer;
+}
+.effort-heat-cell:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+.effort-heat-pad {
+  width: var(--cell);
+  height: var(--cell);
+}
+
+.effort-legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--text-2);
+}
+.effort-legend-title {
+  margin: 0;
+}
+.effort-legend-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.effort-legend-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.effort-legend-list .heat-cell {
+  flex: none;
+}
+
+/* ---- day detail ---- */
+.effort-detail-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.effort-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.effort-detail-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.effort-detail-title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.effort-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.effort-detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.effort-detail-section h4 {
+  margin: 0;
+  font-size: var(--text-base);
+}
+.effort-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.effort-record {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.effort-record-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+.effort-record-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.effort-record-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+}
+.effort-record-note {
+  margin: 0;
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.effort-record-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.effort-time {
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+.effort-task {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.effort-block {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+}
+.effort-block.is-muted {
+  color: var(--text-muted);
+}
+.effort-block-title {
+  overflow-wrap: anywhere;
+}
+.effort-block-meta {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-xs);
+}
+.effort-review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+.effort-review dt {
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+.effort-review dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  .effort-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .effort-category {
+    min-width: 0;
+  }
+  .effort-block {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .effort-block-meta {
+    grid-column: 1;
+  }
+}

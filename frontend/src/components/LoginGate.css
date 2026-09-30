@@ -1,0 +1,85 @@
+/* Login screen and the loading state that precedes it. Tokens only; no colours of its own. */
+
+.login-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.login-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--header-height);
+  padding-inline: var(--gutter);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.login-main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: var(--space-7) var(--gutter);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 30rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.login-title {
+  font-size: var(--text-xl);
+}
+
+.login-card p {
+  overflow-wrap: anywhere;
+}
+
+.login-card code {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.login-note {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+.login-demo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.auth-gate-pending {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 720px) {
+  .login-main {
+    padding-block: var(--space-5);
+  }
+}

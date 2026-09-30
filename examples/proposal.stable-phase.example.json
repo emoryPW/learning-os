@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "proposal_id": "c1f3a7d2-95e4-4b08-a6d1-7e3b52c9f480",
+  "base_plan_version": 1,
+  "timezone": "America/Chicago",
+  "summary": "进入稳定阶段：从 10 月 26 日起，周一 D 块由「个人网站 / 简历建设」改为「求职批处理」，网站 / 简历维护保留周二半小时。",
+  "allowed_range": {
+    "start_date": "2026-10-13",
+    "end_date": "2026-10-26"
+  },
+  "operations": [
+    {
+      "op": "update_template",
+      "effective_from": "2026-10-26",
+      "changes": [
+        {
+          "slot_key": "mon-D",
+          "set": {
+            "title": "求职批处理",
+            "category": "job_search",
+            "definition_of_done": "集中筛选、投递和跟进岗位，并把状态整理进求职表。"
+          }
+        }
+      ],
+      "budget": {
+        "resume_website": 30,
+        "job_search": 390
+      },
+      "reason": "进入稳定阶段：周一 D 块从「个人网站 / 简历建设」改为「求职批处理」，网站 / 简历维护保留周二半小时。"
+    }
+  ]
+}

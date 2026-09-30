@@ -1,0 +1,730 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Learning OS plan proposal",
+  "description": "外部 AI 返回给 Learning OS 的计划调整提案。提案只会被预览并存为待确认，只有本人在应用界面确认后才会生效。未知字段（包括 override、force、confirm、allow_protected 这类）一律被拒绝。",
+  "$defs": {
+    "AddBlockOp": {
+      "additionalProperties": false,
+      "description": "Add one work block on a date inside the materialized plan (today or later).",
+      "properties": {
+        "op": {
+          "const": "add_block",
+          "title": "Op",
+          "type": "string"
+        },
+        "date": {
+          "description": "本地日期 YYYY-MM-DD",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "title": "Date",
+          "type": "string"
+        },
+        "start_time": {
+          "description": "24 小时制本地时间 HH:MM",
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+          "title": "Start Time",
+          "type": "string"
+        },
+        "end_time": {
+          "description": "24 小时制本地时间 HH:MM",
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+          "title": "End Time",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "coding",
+            "coursework",
+            "engineering",
+            "open_source",
+            "personal_project",
+            "ai_application",
+            "resume_website",
+            "job_search",
+            "interview_soft_skills",
+            "review"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "definition_of_done": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Definition Of Done"
+        },
+        "depth": {
+          "anyOf": [
+            {
+              "enum": [
+                "deep",
+                "regular"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Depth"
+        },
+        "reason": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "date",
+        "start_time",
+        "end_time",
+        "title",
+        "category",
+        "reason"
+      ],
+      "title": "AddBlockOp",
+      "type": "object"
+    },
+    "AllowedRange": {
+      "additionalProperties": false,
+      "description": "Dates this proposal is allowed to touch. Operations outside it are rejected, never silently clipped.",
+      "properties": {
+        "start_date": {
+          "description": "含。本地日期 YYYY-MM-DD",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "title": "Start Date",
+          "type": "string"
+        },
+        "end_date": {
+          "description": "含。本地日期 YYYY-MM-DD",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "title": "End Date",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_date",
+        "end_date"
+      ],
+      "title": "AllowedRange",
+      "type": "object"
+    },
+    "BlockChanges": {
+      "additionalProperties": false,
+      "description": "Fields of ONE dated block to change (this occurrence only). Omitted fields are kept.",
+      "properties": {
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "enum": [
+                "coding",
+                "coursework",
+                "engineering",
+                "open_source",
+                "personal_project",
+                "ai_application",
+                "resume_website",
+                "job_search",
+                "interview_soft_skills",
+                "review"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Category"
+        },
+        "definition_of_done": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Definition Of Done"
+        },
+        "depth": {
+          "anyOf": [
+            {
+              "enum": [
+                "deep",
+                "regular"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Depth"
+        },
+        "date": {
+          "anyOf": [
+            {
+              "description": "本地日期 YYYY-MM-DD",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Date"
+        },
+        "start_time": {
+          "anyOf": [
+            {
+              "description": "24 小时制本地时间 HH:MM",
+              "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start Time"
+        },
+        "end_time": {
+          "anyOf": [
+            {
+              "description": "24 小时制本地时间 HH:MM",
+              "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Time"
+        }
+      },
+      "title": "BlockChanges",
+      "type": "object"
+    },
+    "CancelBlockOp": {
+      "additionalProperties": false,
+      "description": "Soft-cancel a block. The block row stays (status cancelled) and records that reference it are untouched.",
+      "properties": {
+        "op": {
+          "const": "cancel_block",
+          "title": "Op",
+          "type": "string"
+        },
+        "block_id": {
+          "description": "来自导出上下文或计划接口的真实计划块 ID",
+          "pattern": "^b_[A-Za-z0-9_]{1,80}$",
+          "title": "Block Id",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "block_id",
+        "reason"
+      ],
+      "title": "CancelBlockOp",
+      "type": "object"
+    },
+    "SlotAddFields": {
+      "additionalProperties": false,
+      "properties": {
+        "slot_key": {
+          "description": "模板时段的稳定编号，例如 mon-A",
+          "maxLength": 40,
+          "pattern": "^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$",
+          "title": "Slot Key",
+          "type": "string"
+        },
+        "weekday": {
+          "description": "0=周一 … 6=周日",
+          "maximum": 6,
+          "minimum": 0,
+          "title": "Weekday",
+          "type": "integer"
+        },
+        "start_time": {
+          "description": "24 小时制本地时间 HH:MM",
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+          "title": "Start Time",
+          "type": "string"
+        },
+        "end_time": {
+          "description": "24 小时制本地时间 HH:MM",
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+          "title": "End Time",
+          "type": "string"
+        },
+        "kind": {
+          "const": "work",
+          "title": "Kind",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "coding",
+            "coursework",
+            "engineering",
+            "open_source",
+            "personal_project",
+            "ai_application",
+            "resume_website",
+            "job_search",
+            "interview_soft_skills",
+            "review"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "definition_of_done": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Definition Of Done"
+        },
+        "depth": {
+          "anyOf": [
+            {
+              "enum": [
+                "deep",
+                "regular"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Depth"
+        }
+      },
+      "required": [
+        "slot_key",
+        "weekday",
+        "start_time",
+        "end_time",
+        "kind",
+        "title",
+        "category"
+      ],
+      "title": "SlotAddFields",
+      "type": "object"
+    },
+    "SlotSetFields": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "enum": [
+                "coding",
+                "coursework",
+                "engineering",
+                "open_source",
+                "personal_project",
+                "ai_application",
+                "resume_website",
+                "job_search",
+                "interview_soft_skills",
+                "review"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Category"
+        },
+        "definition_of_done": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Definition Of Done"
+        },
+        "depth": {
+          "anyOf": [
+            {
+              "enum": [
+                "deep",
+                "regular"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Depth"
+        },
+        "start_time": {
+          "anyOf": [
+            {
+              "description": "24 小时制本地时间 HH:MM",
+              "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start Time"
+        },
+        "end_time": {
+          "anyOf": [
+            {
+              "description": "24 小时制本地时间 HH:MM",
+              "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Time"
+        }
+      },
+      "title": "SlotSetFields",
+      "type": "object"
+    },
+    "TemplateAddChange": {
+      "additionalProperties": false,
+      "description": "Add a new work slot: {add:{slot_key, weekday, start_time, end_time, kind:'work', title, category}}.",
+      "properties": {
+        "add": {
+          "$ref": "#/$defs/SlotAddFields"
+        }
+      },
+      "required": [
+        "add"
+      ],
+      "title": "TemplateAddChange",
+      "type": "object"
+    },
+    "TemplateRemoveChange": {
+      "additionalProperties": false,
+      "description": "Remove a slot from the new template set: {remove: slot_key}.",
+      "properties": {
+        "remove": {
+          "description": "模板时段的稳定编号，例如 mon-A",
+          "maxLength": 40,
+          "pattern": "^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$",
+          "title": "Remove",
+          "type": "string"
+        }
+      },
+      "required": [
+        "remove"
+      ],
+      "title": "TemplateRemoveChange",
+      "type": "object"
+    },
+    "TemplateSetChange": {
+      "additionalProperties": false,
+      "description": "Edit an existing slot: {slot_key, set:{...}}.",
+      "properties": {
+        "slot_key": {
+          "description": "模板时段的稳定编号，例如 mon-A",
+          "maxLength": 40,
+          "pattern": "^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$",
+          "title": "Slot Key",
+          "type": "string"
+        },
+        "set": {
+          "$ref": "#/$defs/SlotSetFields"
+        }
+      },
+      "required": [
+        "slot_key",
+        "set"
+      ],
+      "title": "TemplateSetChange",
+      "type": "object"
+    },
+    "UpdateBlockOp": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "update_block",
+          "title": "Op",
+          "type": "string"
+        },
+        "block_id": {
+          "description": "来自导出上下文或计划接口的真实计划块 ID",
+          "pattern": "^b_[A-Za-z0-9_]{1,80}$",
+          "title": "Block Id",
+          "type": "string"
+        },
+        "changes": {
+          "$ref": "#/$defs/BlockChanges"
+        },
+        "reason": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "block_id",
+        "changes",
+        "reason"
+      ],
+      "title": "UpdateBlockOp",
+      "type": "object"
+    },
+    "UpdateTemplateOp": {
+      "additionalProperties": false,
+      "description": "Change the weekly template from a FUTURE local date on (strictly after today). Past weeks never change.",
+      "properties": {
+        "op": {
+          "const": "update_template",
+          "title": "Op",
+          "type": "string"
+        },
+        "effective_from": {
+          "description": "本地日期 YYYY-MM-DD",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "title": "Effective From",
+          "type": "string"
+        },
+        "changes": {
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/TemplateSetChange"
+              },
+              {
+                "$ref": "#/$defs/TemplateAddChange"
+              },
+              {
+                "$ref": "#/$defs/TemplateRemoveChange"
+              }
+            ]
+          },
+          "maxItems": 100,
+          "title": "Changes",
+          "type": "array"
+        },
+        "budget": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "maximum": 10080,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "propertyNames": {
+                "enum": [
+                  "coding",
+                  "coursework",
+                  "engineering",
+                  "open_source",
+                  "personal_project",
+                  "resume_website",
+                  "job_search",
+                  "interview_soft_skills",
+                  "review"
+                ]
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "每周预算覆盖（分钟），只写要修改的类别；ai_application 计入 personal_project。",
+          "title": "Budget"
+        },
+        "reason": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "effective_from",
+        "reason"
+      ],
+      "title": "UpdateTemplateOp",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "description": "提案格式版本，目前固定为 1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "proposal_id": {
+      "description": "这份提案的唯一 UUID（每份新提案新生成一个；重复提交同一份提案用同一个）",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "title": "Proposal Id",
+      "type": "string"
+    },
+    "base_plan_version": {
+      "description": "提案所基于的计划版本，取自导出上下文里的 plan_version。计划已更新则应用会被拒绝",
+      "minimum": 1,
+      "title": "Base Plan Version",
+      "type": "integer"
+    },
+    "timezone": {
+      "description": "必须等于导出上下文里的 timezone（IANA 时区名）",
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Timezone",
+      "type": "string"
+    },
+    "summary": {
+      "description": "一两句话说明这次调整的目的（1 到 500 字）",
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Summary",
+      "type": "string"
+    },
+    "allowed_range": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AllowedRange"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "建议原样复制导出上下文里的 allowed_range；声明后，范围之外的操作会被拒绝"
+    },
+    "operations": {
+      "description": "计划操作列表：add_block / update_block / cancel_block / update_template。原子应用，要么全部生效要么全部不生效",
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "add_block": "#/$defs/AddBlockOp",
+            "cancel_block": "#/$defs/CancelBlockOp",
+            "update_block": "#/$defs/UpdateBlockOp",
+            "update_template": "#/$defs/UpdateTemplateOp"
+          },
+          "propertyName": "op"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/AddBlockOp"
+          },
+          {
+            "$ref": "#/$defs/UpdateBlockOp"
+          },
+          {
+            "$ref": "#/$defs/CancelBlockOp"
+          },
+          {
+            "$ref": "#/$defs/UpdateTemplateOp"
+          }
+        ]
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Operations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "proposal_id",
+    "base_plan_version",
+    "timezone",
+    "summary",
+    "operations"
+  ],
+  "type": "object"
+}

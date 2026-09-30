@@ -1,0 +1,195 @@
+/* App shell: header + main container; bottom tab bar under 720px. */
+
+.container {
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-3);
+  top: -4rem;
+  z-index: 100;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+.skip-link:focus {
+  top: var(--space-3);
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.app-header-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: var(--header-height);
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+}
+
+.brand-mark {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 5px;
+  background: linear-gradient(135deg, var(--heat-1), var(--heat-3) 55%, var(--heat-4));
+}
+
+.app-nav {
+  display: flex;
+  gap: var(--space-1);
+  flex: 1;
+  min-width: 0;
+}
+
+.app-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--text-2);
+  text-decoration: none;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+.app-nav-link:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.app-nav-link[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--accent-soft-fg);
+}
+.app-nav-link svg {
+  flex: none;
+}
+
+.app-header-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.theme-toggle:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  justify-content: center;
+  padding: var(--space-2) var(--gutter);
+  background: var(--warn-soft);
+  color: var(--warn-soft-fg);
+  border-bottom: 2px dashed var(--warn-border);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.app-main {
+  flex: 1;
+  padding-block: var(--space-5) var(--space-7);
+  outline: none;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+@media (max-width: 720px) {
+  .app-header-inner {
+    gap: var(--space-3);
+  }
+
+  .theme-toggle-text {
+    display: none;
+  }
+  .theme-toggle {
+    padding: 0;
+    width: 2.25rem;
+    justify-content: center;
+  }
+
+  .app-nav {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 30;
+    justify-content: space-around;
+    gap: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+
+  .app-nav-link {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: var(--tabbar-height);
+    padding: var(--space-1) 2px;
+    border-radius: 0;
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
+  .app-nav-link[aria-current='page'] {
+    background: var(--accent-soft);
+  }
+
+  .app-main {
+    padding-bottom: calc(var(--tabbar-height) + var(--space-6) + env(safe-area-inset-bottom));
+  }
+}
